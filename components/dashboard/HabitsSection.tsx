@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Spinner from "../ui/Spinner";
 
 type Row = {
   wake_up_time: string | null;
@@ -214,7 +215,8 @@ export default function HabitsSection() {
   }
 
   if (loading) {
-    return <p className="text-sm text-slate-400">Loading today&apos;s goals…</p>;
+    // return <p className="text-sm text-slate-400">Loading today&apos;s goals…</p>;
+    return <Spinner />
   }
 
   return (

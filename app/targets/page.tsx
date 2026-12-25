@@ -1,5 +1,6 @@
 "use client";
 
+import Spinner from "@/components/ui/Spinner";
 import { useEffect, useState, type FormEvent } from "react";
 
 type Target = {
@@ -216,7 +217,7 @@ export default function TargetsSection() {
     }`;
 
   return (
-    <section className="mx-auto w-full max-w-md px-4 pb-10 pt-2 text-slate-100">
+    <section className="mx-auto w-full max-w-md px-4 pb-10 pt-2 text-slate-100 bg-[#0a1020] h-175">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
@@ -272,7 +273,8 @@ export default function TargetsSection() {
       )}
 
       {loading ? (
-        <p className="py-10 text-center text-sm text-slate-400">Loading targets…</p>
+        // <p className="py-10 text-center text-sm text-slate-400">Loading targets…</p>
+        <Spinner />
       ) : total === 0 ? (
         <p className="rounded-2xl border border-dashed border-slate-700 p-8 text-center text-sm text-slate-400">
           {mode === "all" ? "No targets yet" : "No targets for this day"}

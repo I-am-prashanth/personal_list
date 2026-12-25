@@ -13,6 +13,7 @@ const allowedFields = [
   "plank_seconds",
   "running_meters",
   "squats",
+  "rest_day",
 ] as const;
 
 export async function GET(request: Request) {
@@ -73,13 +74,65 @@ export async function PUT(request: Request) {
 
     for (const field of allowedFields) {
       const value = updates[field];
-      if (value !== undefined && (!Number.isInteger(value) || Number(value) < 0)) {
+      if (value !== undefined && (!Number.isInteger(value) || Number(value) < -1)) {
         return NextResponse.json(
           { error: `${field} must be a non-negative integer` },
           { status: 400 }
         );
       }
     }
+
+    const { data, error } = await supabase
+      .from("exercises")
+      .upsert(updates, { onConflict: "date" })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return NextResponse.json(data);
+  } catch (error) {
+    console.error("Exercises PUT error:", error);
+    return NextResponse.json(
+      { error: "Failed to update exercises" },
+      { status: 500 }
+    );
+  }
+}
+
+
+
+export async function PATCH(request: Request) {
+  try {
+    const supabase = getSupabaseAdmin();
+
+    const body = await request.json();
+    const date = body.date || getTodayIndia();
+
+    const updates: Record<string, unknown> = { date };
+
+    for (const field of allowedFields) {
+      if (body[field] !== undefined) {
+        updates[field] = body[field];
+      }
+    }
+
+    if (Object.keys(updates).length === 1) {
+      return NextResponse.json(
+        { error: "No fields provided to update" },
+        { status: 400 }
+      );
+    }
+
+    // for (const field of allowedFields) {
+    //   const value = updates[field];
+    //   if (value !== undefined && (!Number.isInteger(value))) {
+    //     return NextResponse.json(
+    //       { error: `${field} must be a non-negative integer` },
+    //       { status: 400 }
+    //     );
+    //   }
+    // }
 
     const { data, error } = await supabase
       .from("exercises")

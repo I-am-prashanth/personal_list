@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Spinner from "../ui/Spinner";
 
 type Row = {
   push_ups: number;
@@ -71,6 +72,8 @@ export default function CounterSection({ title = "Sports" }: Props) {
   const [saved, setSaved] = useState<Record<ExerciseId, number>>(() => toValues(DEFAULT_ROW));
   const [savingId, setSavingId] = useState<ExerciseId | null>(null);
   const [saveErrorId, setSaveErrorId] = useState<ExerciseId | null>(null);
+  const [isRestDay, setIsRestDay] = useState(false);
+const [restLoading, setRestLoading] = useState(false);
 
   // On open: GET today's row. If it is null, create it with all zeros.
   useEffect(() => {
@@ -106,6 +109,35 @@ export default function CounterSection({ title = "Sports" }: Props) {
     };
   }, []);
 
+  const handleRestDay = async () => {
+  if (restLoading) return;
+
+  const nextValue = !isRestDay;
+  setRestLoading(true);
+
+  try {
+    const response = await fetch("/api/exercises", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        rest_day: nextValue,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to update rest day");
+    }
+
+    setIsRestDay(nextValue);
+  } catch (error) {
+    console.error("Rest day update failed:", error);
+  } finally {
+    setRestLoading(false);
+  }
+};
+
   function change(id: ExerciseId, direction: 1 | -1) {
     const ex = EXERCISES.find((e) => e.id === id);
     if (!ex) return;
@@ -128,7 +160,8 @@ export default function CounterSection({ title = "Sports" }: Props) {
   }
 
   if (loading) {
-    return <p className="text-sm text-slate-400">Loading today&apos;s exercises…</p>;
+    return <Spinner />
+    // return <p className="text-sm text-slate-400">Loading today&apos;s exercises…</p>;
   }
 
   const done = EXERCISES.filter((e) => values[e.id] >= e.target).length;
@@ -146,6 +179,31 @@ export default function CounterSection({ title = "Sports" }: Props) {
           {Math.round((done / EXERCISES.length) * 100)}%
         </span>
       </div>
+
+      <div className="mb-5 flex items-center justify-between rounded-xl border border-slate-700 bg-slate-950/60 p-3">
+  <div>
+    <p className="text-sm font-semibold text-slate-100">
+      Rest Day
+    </p>
+    <p className="text-xs text-slate-400">
+      Take a break from today s exercises
+    </p>
+  </div>
+
+  <label className="flex cursor-pointer items-center gap-2">
+    <input
+      type="checkbox"
+      checked={isRestDay}
+      onChange={handleRestDay}
+      disabled={restLoading}
+      className="h-5 w-5 cursor-pointer accent-pink-500 disabled:opacity-50"
+    />
+
+    <span className="text-xs font-medium text-slate-300">
+      {restLoading ? "Updating..." : isRestDay ? "Active" : "Mark"}
+    </span>
+  </label>
+</div>
 
       {loadError && <p className="mb-3 text-xs text-amber-400">{loadError}</p>}
 
@@ -168,8 +226,10 @@ export default function CounterSection({ title = "Sports" }: Props) {
             <div
               key={ex.id}
               className={`rounded-2xl border bg-slate-950/70 p-3 transition-colors ${
-                reached ? "border-pink-500/50" : "border-slate-700/70"
-              } ${lonely ? "col-span-2" : ""}`}
+  reached ? "border-pink-500/50" : "border-slate-700/70"
+} ${lonely ? "col-span-2" : ""} ${
+  isRestDay ? "opacity-40" : ""
+}`}
             >
               <div className="flex items-start justify-between">
                 <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
@@ -198,7 +258,7 @@ export default function CounterSection({ title = "Sports" }: Props) {
                 <button
                   type="button"
                   onClick={() => change(ex.id, -1)}
-                  disabled={value === 0 || saving}
+                  disabled={isRestDay || value === 0 || saving}
                   aria-label={`Decrease ${ex.label}`}
                   className="h-9 flex-1 rounded-xl bg-slate-800 text-lg font-semibold text-slate-200 transition hover:bg-slate-700 active:scale-95 disabled:opacity-30"
                 >
@@ -208,7 +268,7 @@ export default function CounterSection({ title = "Sports" }: Props) {
                 <button
                   type="button"
                   onClick={() => change(ex.id, 1)}
-                  disabled={saving}
+                  disabled={isRestDay || saving}
                   aria-label={`Increase ${ex.label}`}
                   className="h-9 flex-1 rounded-xl bg-pink-500 text-lg font-semibold text-white shadow-md shadow-pink-500/30 transition hover:bg-pink-400 active:scale-95 disabled:opacity-30"
                 >
@@ -219,7 +279,7 @@ export default function CounterSection({ title = "Sports" }: Props) {
                   <button
                     type="button"
                     onClick={() => handleSave(ex)}
-                    disabled={saving}
+                    disabled={isRestDay || saving}
                     aria-label={`Save ${ex.label}`}
                     className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-500 text-white shadow-md shadow-emerald-500/30 transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-70"
                   >

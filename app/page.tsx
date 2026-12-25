@@ -24,7 +24,7 @@ export default function DailyGoalsPage() {
   const { data, error, dismissError, changeHabit, changeCounter, addLearning } = useDashboard();
 
   return (
-    <main className={`${sora.className} app`}>
+    <main className={`${sora.className} app `}>
       
     <header >
         <DateLine />

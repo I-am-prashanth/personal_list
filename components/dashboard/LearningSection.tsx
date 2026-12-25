@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Spinner from "../ui/Spinner";
 
 type Learning = {
   id: string;
@@ -223,7 +224,8 @@ export default function LearningSection() {
       {error && <p className="mb-3 text-xs text-red-400">{error}</p>}
 
       {loading ? (
-        <p className="text-sm text-slate-400">Loading your learning…</p>
+        <Spinner />
+        // <p className="text-sm text-slate-400">Loading your learning…</p>
       ) : items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
           No work added
