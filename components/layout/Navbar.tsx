@@ -10,8 +10,8 @@ export default function Navbar() {
         Daily goals
       </Link>
 
-      <Link href="/sports" className="tab">
-        Sports
+      <Link href="/expenses" className="tab">
+        expenses
       </Link>
 
       <Link href="/targets" className="tab">

@@ -16,7 +16,7 @@ export default function Spinner({
     <div
       role="status"
       aria-label="Loading"
-      className={`inline-block rounded-full border-4 border-gray-300 border-t-transparent animate-spin ml-45 my-20 ${color} ${className}`}
+      className={`inline-block rounded-full border-4 border-gray-300 border-t-transparent animate-spin ml-40 my-20 ${color} ${className}`}
       style={{
         width: size,
         height: size,
