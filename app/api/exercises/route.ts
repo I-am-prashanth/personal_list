@@ -39,6 +39,7 @@ export async function GET(request: Request) {
         plank_seconds: 0,
         running_meters: 0,
         squats: 0,
+        rest_day:false,
       }
     );
   } catch (error) {

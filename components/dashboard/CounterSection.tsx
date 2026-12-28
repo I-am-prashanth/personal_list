@@ -9,6 +9,7 @@ type Row = {
   plank_seconds: number;
   running_meters: number;
   squats: number;
+  rest_day?:boolean;
 };
 
 type ExerciseId = "push-ups" | "pull-ups" | "plank" | "running" | "squats";
@@ -18,6 +19,7 @@ type Exercise = {
   label: string;
   target: number; // fixed daily goal
   unit?: string;
+  rest_day?:boolean,
   step: number; // how far one tap moves
   column: keyof Row; // database column
 };
@@ -28,6 +30,7 @@ const DEFAULT_ROW: Row = {
   plank_seconds: 0,
   running_meters: 0,
   squats: 0,
+  rest_day:false,
 };
 
 const EXERCISES: Exercise[] = [
@@ -85,15 +88,20 @@ const [restLoading, setRestLoading] = useState(false);
 
       try {
         const data = await getExercises();
+        // console.log("data",data)
         if (data === null) {
           await putExercises(DEFAULT_ROW);
         } else {
+          if (data.rest_day!==undefined){
+          setIsRestDay(data.rest_day)
+          }
           loaded = { ...DEFAULT_ROW, ...data };
         }
       } catch (err) {
         console.error(err);
         message = "Couldn't load today's exercises. Showing zeros.";
       }
+      // console.log("data",data)
 
       if (cancelled) return;
       setRow(loaded);
