@@ -12,6 +12,14 @@ type Expense = {
   amount: number | string;
 };
 
+
+type month_exp = {
+  
+  month: string;
+  amount: number;
+  
+};
+
 type Draft = { category: Category; description: string; amount: string };
 type Sheet = { mode: "add" } | { mode: "edit"; id: string } | null;
 
@@ -52,6 +60,20 @@ async function loadAll(): Promise<{ today: Expense[]; month: number }> {
   return { today: list, month: Number(monthRes.total) || 0 };
 }
 
+
+async function load_month_wise(): Promise<month_exp[]> {
+  const list = await request<month_exp[]>(`${API}/all`);
+
+  return list.map((item) => ({
+    month: new Date(`${item.month}-01`).toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    }),
+    amount: Number(item.amount),
+  }));
+}
+
+
 /* ---------- page ---------- */
 
 export default function ExpensesPage() {
@@ -65,27 +87,38 @@ export default function ExpensesPage() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [monthlyExpenses, setMonthlyExpenses] = useState<month_exp[]>([]);
 
   // Initial load on open
   useEffect(() => {
-    let cancelled = false;
-    loadAll()
-      .then((r) => {
-        if (cancelled) return;
-        setToday(r.today);
-        setMonthTotal(r.month);
-      })
-      .catch((err) => {
-        console.error(err);
-        if (!cancelled) setError("Couldn't load expenses. Check your connection.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  let cancelled = false;
+
+  Promise.all([
+    loadAll(),
+    load_month_wise(),
+  ])
+    .then(([r, monthly]) => {
+      if (cancelled) return;
+
+      setToday(r.today);
+      setMonthTotal(r.month);
+      setMonthlyExpenses(monthly);
+    })
+    .catch((err) => {
+      console.error(err);
+
+      if (!cancelled) {
+        setError("Couldn't load expenses. Check your connection.");
+      }
+    })
+    .finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
 
   async function refresh() {
     try {
@@ -260,7 +293,37 @@ export default function ExpensesPage() {
           <p className="text-sm text-slate-400">Total this month</p>
           <p className="mt-1 text-3xl font-bold tabular-nums">{money(monthTotal)}</p>
         </section>
+        {/* Monthly expenses */}
+<section className="rounded-3xl border border-slate-800 bg-slate-900/60 p-4">
+  <h2 className="mb-3 text-sm font-semibold text-slate-300">
+    Monthly expenses
+  </h2>
+
+  {monthlyExpenses.length === 0 ? (
+    <p className="py-5 text-center text-sm text-slate-400">
+      No monthly expenses found
+    </p>
+  ) : (
+    <ul className="flex flex-col gap-3">
+      {monthlyExpenses.map((item) => (
+        <li
+          key={item.month}
+          className="flex items-center justify-between rounded-2xl border border-slate-800 bg-[#0d1830] p-3"
+        >
+          <span className="text-sm font-medium text-slate-300">
+            {item.month}
+          </span>
+
+          <span className="text-base font-bold tabular-nums text-pink-400">
+            {money(item.amount)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
       </div>
+
 
       {/* Add / edit bottom sheet */}
       {sheet && (
