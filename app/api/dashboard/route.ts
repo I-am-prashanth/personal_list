@@ -13,6 +13,7 @@ const allowedFields = [
   "sleep_time",
   "water_ml",
   "reading_books",
+  "is_fab",
 ] as const;
 
 export async function GET(request: Request) {

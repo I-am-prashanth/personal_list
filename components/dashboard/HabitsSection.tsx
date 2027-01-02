@@ -10,9 +10,10 @@ type Row = {
   sleep_time: string | null;
   water_ml: number | null;
   reading_books: number | null;
+  is_fab:boolean | null;
 };
 
-type HabitId = "wake-up" | "meditation" | "bedtime" | "water" | "reading";
+type HabitId = "wake-up" | "meditation" | "bedtime" | "water" | "reading" | "is_fab";
 
 type Habit = {
   id: HabitId;
@@ -28,6 +29,7 @@ const DEFAULT_ROW: Row = {
   sleep_time: "00:00",
   water_ml: 0,
   reading_books: 0,
+  is_fab:false,
 };
 
 const HABIT_META: { id: HabitId; label: string; hint: string; href: string }[] = [
@@ -36,6 +38,7 @@ const HABIT_META: { id: HabitId; label: string; hint: string; href: string }[] =
   { id: "bedtime", label: "Bedtime", hint: "HH:mm", href: "/daily/bedtime" },
   { id: "water", label: "Water", hint: "litres", href: "/daily/water" },
   { id: "reading", label: "Reading", hint: "books", href: "/daily/reading" },
+  { id: "is_fab", label: "Is Fab", hint: "Yes / No", href: "/daily/reading" },
 ];
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -70,11 +73,23 @@ function rowToDisplay(row: Row, id: HabitId): string {
 
     case "reading":
       return String(row.reading_books ?? 0);
+    
+  //     case "is_fab":
+  // return {
+  //   column: "is_fab",
+  //   value: value === "true",
+  // };
+    
+      case "is_fab":
+      return String(row.is_fab ?? false);
   }
 }
 
 // Returns the column and value to send, or null if the text is not valid yet
-function displayToDb(id: HabitId, value: string): { column: keyof Row; value: string | number } | null {
+function displayToDb(
+  id: HabitId,
+  value: string
+): { column: keyof Row; value: string | number | boolean } | null {
   const v = value.trim();
   switch (id) {
     case "wake-up":
@@ -91,7 +106,14 @@ function displayToDb(id: HabitId, value: string): { column: keyof Row; value: st
         : null;
     case "reading":
       return /^\d+$/.test(v) ? { column: "reading_books", value: Number(v) } : null;
+    
+      case "is_fab":
+  return {
+    column: "is_fab",
+    value: value === "true",
+  };
   }
+  return null
 }
 
 /* ---------- +/- logic ---------- */
@@ -115,6 +137,9 @@ function stepValue(id: HabitId, value: string, direction: number): string {
     if (Number.isNaN(n)) return value;
     return Math.max(0, n + direction * 0.1).toFixed(2);
   }
+  if (id === "is_fab") {
+  return value === "true" ? "false" : "true";
+}
   const n = Number(value);
   if (Number.isNaN(n)) return value;
   return String(Math.max(0, Math.round(n) + direction));
@@ -245,31 +270,55 @@ export default function HabitsSection() {
               </div>
 
               <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => updateValue(habit.id, stepValue(habit.id, habit.value, -1))}
-                  aria-label={`Decrease ${habit.label}`}
-                  className="h-8 w-8 rounded-full border border-slate-600 bg-slate-700 text-lg leading-none text-slate-100 active:scale-95"
-                >
-                  −
-                </button>
+  {habit.id === "is_fab" ? (
+    <input
+      type="checkbox"
+      checked={habit.value === "true"}
+      onChange={(e) =>
+        updateValue(habit.id, String(e.target.checked))
+      }
+      aria-label={`Edit ${habit.label}`}
+      className="h-6 w-6 cursor-pointer accent-pink-500"
+    />
+  ) : (
+    <>
+      <button
+        type="button"
+        onClick={() =>
+          updateValue(
+            habit.id,
+            stepValue(habit.id, habit.value, -1)
+          )
+        }
+        aria-label={`Decrease ${habit.label}`}
+        className="h-8 w-8 rounded-full border border-slate-600 bg-slate-700 text-lg leading-none text-slate-100 active:scale-95"
+      >
+        −
+      </button>
 
-                <input
-                  value={habit.value}
-                  onChange={(e) => updateValue(habit.id, e.target.value)}
-                  aria-label={`Edit ${habit.label}`}
-                  className="h-8 w-16 rounded-full border border-slate-600 bg-slate-900 text-center text-sm font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                />
+      <input
+        value={habit.value}
+        onChange={(e) => updateValue(habit.id, e.target.value)}
+        aria-label={`Edit ${habit.label}`}
+        className="h-8 w-16 rounded-full border border-slate-600 bg-slate-900 text-center text-sm font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-pink-500"
+      />
 
-                <button
-                  type="button"
-                  onClick={() => updateValue(habit.id, stepValue(habit.id, habit.value, 1))}
-                  aria-label={`Increase ${habit.label}`}
-                  className="h-8 w-8 rounded-full border border-slate-600 bg-slate-700 text-lg leading-none text-slate-100 active:scale-95"
-                >
-                  +
-                </button>
-              </div>
+      <button
+        type="button"
+        onClick={() =>
+          updateValue(
+            habit.id,
+            stepValue(habit.id, habit.value, 1)
+          )
+        }
+        aria-label={`Increase ${habit.label}`}
+        className="h-8 w-8 rounded-full border border-slate-600 bg-slate-700 text-lg leading-none text-slate-100 active:scale-95"
+      >
+        +
+      </button>
+    </>
+  )}
+</div>
 
               {changed ? (
                 <button

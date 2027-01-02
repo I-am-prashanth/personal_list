@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     const { data, error } = await supabase
       .from("expenses")
       .select("created_at, amount")
-      .order("created_at", { ascending: true });
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 

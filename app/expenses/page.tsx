@@ -1,5 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+
+// Inside your existing component:
+
+
+
+
 import { useEffect, useState, type FormEvent } from "react";
 
 type Category = "food" | "rent" | "petrol" | "shopping" | "others";
@@ -17,6 +24,7 @@ type month_exp = {
   
   month: string;
   amount: number;
+  m:string;
   
 };
 
@@ -70,6 +78,7 @@ async function load_month_wise(): Promise<month_exp[]> {
       year: "numeric",
     }),
     amount: Number(item.amount),
+    m:item.month,
   }));
 }
 
@@ -102,6 +111,7 @@ export default function ExpensesPage() {
 
       setToday(r.today);
       setMonthTotal(r.month);
+      // console.log(monthly)
       setMonthlyExpenses(monthly);
     })
     .catch((err) => {
@@ -204,6 +214,8 @@ export default function ExpensesPage() {
 
   const todayTotal = today.reduce((sum, e) => sum + Number(e.amount), 0);
 
+  const router = useRouter();
+
   return (
     <main className="min-h-screen bg-[#0a1020] pb-10 text-slate-100">
       <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 pt-6">
@@ -299,28 +311,41 @@ export default function ExpensesPage() {
     Monthly expenses
   </h2>
 
-  {monthlyExpenses.length === 0 ? (
-    <p className="py-5 text-center text-sm text-slate-400">
-      No monthly expenses found
-    </p>
-  ) : (
-    <ul className="flex flex-col gap-3">
-      {monthlyExpenses.map((item) => (
-        <li
-          key={item.month}
-          className="flex items-center justify-between rounded-2xl border border-slate-800 bg-[#0d1830] p-3"
-        >
-          <span className="text-sm font-medium text-slate-300">
-            {item.month}
-          </span>
 
-          <span className="text-base font-bold tabular-nums text-pink-400">
-            {money(item.amount)}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )}
+  <>
+    {monthlyExpenses.length === 0 ? (
+      <p className="py-5 text-center text-sm text-slate-400">
+        No monthly expenses found
+      </p>
+    ) : (
+      <ul className="flex flex-col gap-3">
+        {monthlyExpenses.map((item) => (
+          
+          <li key={item.month}>
+            {/* {console.log(item)} */}
+            <button
+              type="button"
+              onClick={() => {
+                router.push(
+                  `/expenses/monthYear=${encodeURIComponent(item.m)}`
+                );
+              }}
+              className="flex w-full items-center justify-between rounded-2xl border border-slate-800 bg-[#0d1830] p-3 text-left"
+            >
+              <span className="text-sm font-medium text-slate-300">
+                {item.month}
+              </span>
+
+              <span className="text-base font-bold tabular-nums text-pink-400">
+                {money(item.amount)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+  </>
+
 </section>
       </div>
 
